@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#4a2f1b">
+    <title>Customer</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<main>
+    <nav>
+        <strong>Chintamani Bakers</strong>
+        <a th:href="@{/owner/dashboard}">Dashboard</a>
+        <a th:href="@{/owner/customers/new}">Add customer</a>
+        <span class="spacer"></span>
+        <form th:action="@{/logout}" method="post" class="inline">
+            <button class="secondary" type="submit">Log out</button>
+        </form>
+    </nav>
+
+    <div class="success" th:if="${message}" th:text="${message}"></div>
+    <div class="error" th:if="${error}" th:text="${error}"></div>
+
+    <section>
+        <h1 th:text="${customer.name}">Customer</h1>
+        <p>Mobile: <strong th:text="${customer.mobile}"></strong></p>
+        <p>Card link:
+            <a th:href="@{/c/{pid}(pid=${customer.publicId})}"
+               th:text="@{/c/{pid}(pid=${customer.publicId})}"></a></p>
+        <p>
+            <button type="button" class="secondary"
+                    th:attr="data-copy=@{/c/{pid}(pid=${customer.publicId})}">
+                Copy link
+            </button>
+        </p>
+        <p><img th:src="@{/owner/customers/{id}/qr.png(id=${customer.id})}"
+                alt="Customer QR code" width="200" height="200"></p>
+    </section>
+    <section th:if="${tempPassword}">
+        <h2>Temporary password</h2>
+        <p>Give this to the customer. It is shown only once, and they must change it at their first login.
+            Mobile: <strong th:text="${tempPhone}"></strong></p>
+        <p class="stamps" style="letter-spacing:3px; font-family:monospace;" th:text="${tempPassword}"></p>
+        <button type="button" class="secondary" th:attr="data-copy=${tempPassword}">Copy password</button>
+    </section>
+
+    <section>
+        <h2>Online account</h2>
+        <p>If the customer forgot their password, confirm who they are first, then reset it.</p>
+        <form th:action="@{/owner/customers/{id}/reset-password(id=${customer.id})}" method="post"
+              data-confirm="Reset this customer's password? The old password will stop working.">
+            <button type="submit" class="danger">Reset password</button>
+        </form>
+    </section>
+    <section>
+        <h2>Current stamp card</h2>
+        <div th:if="${activeCard != null}">
+            <p class="stamps">
+                <span th:each="i : ${#numbers.sequence(1, 9)}"
+                      th:text="${i <= activeCard.stampCount} ? '&#9679;' : '&#9675;'"></span>
+            </p>
+            <p>
+                <strong th:text="${activeCard.stampCount}"></strong> of 9 stamps.
+                <span th:if="${activeCard.expiryTime != null}">
+                    Expires: <span th:text="${#temporals.format(activeCard.expiryTime, 'dd MMM yyyy')}"></span>
+                </span>
+            </p>
+        </div>
+        <p th:if="${activeCard == null}">No active card. The next purchase starts a new one.</p>
+    </section>
+
+    <section>
+        <h2>Record purchase</h2>
+        <form th:action="@{/owner/customers/{id}/purchases(id=${customer.id})}" method="post">
+            <label>Bill reference
+                <input type="text" name="billReference" required>
+            </label>
+            <label>Number of cakes
+                <input type="number" name="quantity" min="1" value="1" required>
+            </label>
+            <button type="submit">Add stamps</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Correct a mistake</h2>
+        <form th:action="@{/owner/customers/{id}/reverse-latest(id=${customer.id})}" method="post"
+              data-confirm="Reverse this customer's most recent purchase?">
+            <label>Reason
+                <input type="text" name="reason" maxlength="200" required>
+            </label>
+            <button type="submit" class="danger">Reverse most recent purchase</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Rewards</h2>
+        <p th:if="${#lists.isEmpty(rewards)}">No rewards yet.</p>
+        <table th:if="${!#lists.isEmpty(rewards)}">
+            <thead>
+            <tr><th>Earned</th><th>Status</th><th>Redeemed</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${rewards}">
+                <td th:text="${#temporals.format(r.earnedAt, 'dd MMM yyyy HH:mm')}"></td>
+                <td>
+                    <span class="badge" th:classappend="${r.status.name() == 'AVAILABLE'} ? 'ok'"
+                          th:text="${r.status}"></span>
+                </td>
+                <td th:text="${r.redeemedAt != null} ? ${#temporals.format(r.redeemedAt, 'dd MMM yyyy HH:mm')} : '-'"></td>
+                <td>
+                    <form th:if="${r.status.name() == 'AVAILABLE'}"
+                          th:action="@{/owner/customers/{cid}/rewards/{rid}/redeem(cid=${customer.id},rid=${r.id})}"
+                          method="post" class="inline"
+                          data-confirm="Redeem this free cake reward?">
+                        <button type="submit">Redeem</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Card history</h2>
+        <table>
+            <thead>
+            <tr><th>Card</th><th>Status</th><th>Stamps</th><th>Expires</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${cards}">
+                <td th:text="${c.cycleNumber}"></td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${c.status.name() == 'ACTIVE'} ? 'ok' : (${c.status.name() == 'EXPIRED'} ? 'bad')"
+                          th:text="${c.status}"></span>
+                </td>
+                <td th:text="${c.stampCount} + ' / 9'"></td>
+                <td th:text="${c.expiryTime != null} ? ${#temporals.format(c.expiryTime, 'dd MMM yyyy')} : '-'"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <p><a th:href="@{/owner/dashboard}">&larr; Back to dashboard</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#4a2f1b">
+    <title>Register - Chintamani Bakers</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<main style="max-width:420px;">
+    <h1>Create account</h1>
+    <div class="error" th:if="${error}" th:text="${error}"></div>
+
+    <form th:action="@{/customer/register}" method="post">
+        <label>Name
+            <input type="text" name="name" required maxlength="80" autocomplete="name">
+        </label>
+        <label>Mobile number
+            <input type="tel" name="phone" required autocomplete="tel"
+                   inputmode="numeric" pattern="[0-9]{10}" maxlength="10">
+        </label>
+        <label>Password (6+ characters)
+            <input type="password" name="password" required minlength="6" autocomplete="new-password">
+        </label>
+        <button type="submit">Register</button>
+    </form>
+
+    <p style="text-align:center">
+        Already registered? <a th:href="@{/customer/login}">Log in</a>
+    </p>
+</main>
+</body>
+</html>

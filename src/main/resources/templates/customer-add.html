@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#4a2f1b">
+    <title>Add Customer</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<main style="max-width:520px;">
+    <nav>
+        <strong>Chintamani Bakers</strong>
+        <a th:href="@{/owner/dashboard}">Dashboard</a>
+        <span class="spacer"></span>
+        <form th:action="@{/logout}" method="post" class="inline">
+            <button class="secondary" type="submit">Log out</button>
+        </form>
+    </nav>
+
+    <h1>Add Customer</h1>
+    <div class="error" th:if="${error}" th:text="${error}"></div>
+
+    <form th:action="@{/owner/customers}" method="post">
+        <label>Name
+            <input type="text" name="name" th:value="${name}" required maxlength="100" autofocus>
+        </label>
+        <label>Mobile
+            <input type="tel" name="mobile" th:value="${mobile}" required
+                   inputmode="numeric" pattern="[0-9]{10}" maxlength="10">
+        </label>
+        <button type="submit">Save</button>
+    </form>
+
+    <p><a th:href="@{/owner/dashboard}">&larr; Back to dashboard</a></p>
+</main>
+</body>
+</html>

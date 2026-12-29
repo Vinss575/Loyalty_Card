@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#4a2f1b">
+    <title>My Card - Chintamani Bakers</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<main>
+    <nav>
+        <strong>Chintamani Bakers</strong>
+        <span class="spacer"></span>
+        <form th:action="@{/customer/logout}" method="post" class="inline">
+            <button class="secondary" type="submit">Log out</button>
+        </form>
+    </nav>
+
+    <h1>Hi, <span th:text="${firstName}">Friend</span>!</h1>
+    <div class="success" th:if="${param.changed}">Password changed.</div>
+    <section>
+        <h2>Your stamp card</h2>
+
+        <div th:if="${activeCard != null}">
+            <p class="stamps">
+            <span th:each="i : ${#numbers.sequence(1, 9)}"
+                  th:text="${i <= activeCard.stampCount} ? '&#9679;' : '&#9675;'"></span>
+            </p>
+            <p>
+                <strong th:text="${activeCard.stampCount}"></strong> of 9 stamps
+            </p>
+            <p th:if="${activeCard.expiryTime != null}">
+                Complete all 9 stamps by
+                <strong th:text="${#temporals.format(activeCard.expiryTime, 'dd MMM yyyy')}"></strong>
+            </p>
+            <p th:if="${activeCard.expiryTime == null}">
+                Your 45-day period starts with your first purchase.
+            </p>
+        </div>
+        <p th:if="${activeCard == null}">
+            Your next cake purchase starts a new card.
+        </p>
+
+        <a class="btn" th:href="@{${cardUrl}}">Open my card &amp; QR</a>
+    </section>
+
+    <section>
+        <h2>Free cakes</h2>
+        <p>
+            <strong th:text="${availableRewards}">0</strong>
+            free cake<span th:if="${availableRewards != 1}">s</span> available
+        </p>
+        <p>Each reward is one free 300 g cake in any flavour. It never expires.</p>
+    </section>
+    <p><a th:href="@{/customer/password}">Change password</a></p>
+</main>
+</body>
+</html>

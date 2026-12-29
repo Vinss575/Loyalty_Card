@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#4a2f1b">
+    <title>Chintamani Bakers - Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<main>
+    <nav>
+        <strong>Chintamani Bakers</strong>
+        <a th:href="@{/owner/dashboard}">Dashboard</a>
+        <a th:href="@{/owner/customers/new}">Add customer</a>
+        <span class="spacer"></span>
+        <form th:action="@{/logout}" method="post" class="inline">
+            <button class="secondary" type="submit">Log out</button>
+        </form>
+    </nav>
+
+    <h1>Owner Dashboard</h1>
+
+    <div class="success" th:if="${message}" th:text="${message}"></div>
+    <div class="error" th:if="${error}" th:text="${error}"></div>
+
+    <section>
+        <h2>Find customer</h2>
+        <form th:action="@{/owner/customers/search}" method="get" class="inline-row">
+            <input type="tel" name="mobile" placeholder="10-digit mobile number"
+                   inputmode="numeric" maxlength="10" required autofocus>
+            <button type="submit">Search</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>New customer</h2>
+        <p>Register a customer who is at the counter.</p>
+        <a class="btn" th:href="@{/owner/customers/new}">Add new customer</a>
+    </section>
+</main>
+</body>
+</html>
